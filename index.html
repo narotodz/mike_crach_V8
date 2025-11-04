@@ -1,0 +1,1537 @@
+<html lang="ar" dir="rtl"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MIKE  CRASH V8</title>
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dark-bg: #0a0a1a;
+        }
+        
+        body {
+            font-family: 'Almarai', sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a0630 100%);
+            color: white;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /* .users-online styling moved to global stylesheet */
+
+        /* .users-online styling moved to global stylesheet */
+
+        .title {
+            font-size: 32px;
+            margin: 60px 0 20px 0;
+            background: linear-gradient(to right, #ff3b3b, #00b7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .promo-box {
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 15px;
+            padding: 15px 20px;
+            margin: 45px auto;
+            max-width: 420px;
+            border: 1px solid rgba(0, 183, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 183, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .work-on {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+        }
+
+        .copy-button {
+            background: transparent;
+            border: none;
+            color: #00b7ff;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .copy-button i {
+            font-size: 16px;
+        }
+
+        .copy-button:active {
+            transform: scale(0.95);
+            color: #00ff00;
+        }
+
+        .copy-options-card {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid #00b7ff;
+            border-radius: 15px;
+            padding: 20px;
+            z-index: 1000;
+            width: 90%;
+            max-width: 320px;
+            box-shadow: 0 0 30px rgba(0, 183, 255, 0.4);
+            text-align: center;
+            margin: 0 auto;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        @media screen and (max-width: 480px) {
+            .copy-options-card {
+                width: 85%;
+                padding: 15px;
+                font-size: 14px;
+            }
+            .copy-options-card h3 {
+                font-size: 16px;
+                margin-bottom: 15px;
+            }
+            .copy-options-card p {
+                font-size: 13px;
+                margin-bottom: 20px;
+            }
+        }
+
+        .copy-options-card h3 {
+            color: #00b7ff;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .copy-options-card p {
+            color: #fff;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .copy-option-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00b7ff;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            font-weight: bold;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            outline: none;
+            user-select: none;
+        }
+
+        .copy-option-btn:hover,
+        .copy-option-btn:active {
+            background: rgba(0, 183, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 183, 255, 0.3);
+        }
+        
+        @media screen and (max-width: 480px) {
+            .copy-option-btn {
+                padding: 10px;
+                font-size: 14px;
+                margin: 8px 0;
+            }
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 999;
+        }
+
+        .work-on img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+            margin: 0 2px;
+        }
+
+        .input-container {
+            background: #000;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 0 auto;
+            width: 92%;
+            max-width: 300px;
+            border: 1px solid #00b7ff;
+            box-shadow: 0 0 20px rgba(0, 183, 255, 0.2);
+        }
+
+        @media screen and (max-width: 480px) {
+            .input-container {
+                margin: 15px auto;
+            }
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 45px 12px 15px;
+            background: #000;
+            border: 2px solid #00b7ff;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 14px;
+            box-shadow: 0 0 10px rgba(0, 183, 255, 0.3);
+        }
+
+        .input-group i {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: #00b7ff;
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-btn {
+            width: 100%;
+            max-width: 300px;
+            padding: 12px;
+            margin: 140px auto 20px;
+            display: block;
+            background: transparent;
+            border: 2px solid #00b7ff;
+            border-radius: 25px;
+            color: #00b7ff;
+            font-size: 16px;
+            cursor: pointer;
+
+            @media screen and (max-width: 480px) {
+                top: -40px;
+                margin-top: 40px;
+            }
+            box-shadow: 0 0 15px rgba(0, 183, 255, 0.3);
+        }
+
+        .get-code-btn {
+            width: 100%;
+            max-width: 300px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: transparent;
+            border: 2px solid #ff3b3b;
+            border-radius: 25px;
+            color: #ff3b3b;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 59, 59, 0.3);
+        }
+
+        .get-code-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .video-btn {
+            width: 100%;
+            max-width: 300px;
+            padding: 12px;
+            margin: -10px auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: transparent;
+            border: 2px solid #00ff00;
+            border-radius: 25px;
+            color: #00ff00;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .copy-btn {
+            padding: 6px 12px;
+            background: rgba(0, 183, 255, 0.1);
+            border: none;
+            border-radius: 6px;
+            color: #00b7ff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 10px;
+        }
+
+        .buttons-container {
+            width: 100%;
+            max-width: 300px;
+            padding: 0;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* تنسيقات الكارت */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1999;
+            display: none;
+        }
+
+        #simple-alert-modal {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 320px;
+            z-index: 2000;
+            display: none;
+            -webkit-transform: translate(-50%, -50%);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .choice-modal {
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid var(--sky-blue);
+            box-shadow: 0 0 30px rgba(0, 191, 255, 0.4);
+            animation: fadeIn 0.3s;
+        }
+
+        .success-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #00ff00;
+        }
+
+        .success-message i {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .success-message h3 {
+            color: #00ff00;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .modal-text {
+            color: white;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            padding: 0 10px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            flex: 1;
+            min-width: 130px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid;
+            background: transparent;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .done-btn {
+            border-color: var(--sky-blue);
+            color: var(--sky-blue);
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.2);
+        }
+
+        .create-btn {
+            border-color: var(--sky-blue);
+            color: var(--sky-blue);
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.2);
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.4);
+        }
+
+
+
+        .video-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.4);
+        }
+
+        .site-btn:active {
+            transform: scale(0.98);
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* تنسيقات كارت التنبيه */
+        #alert-modal {
+            position: fixed;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 320px;
+            z-index: 2000;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .alert-content {
+            background: rgba(0, 0, 0, 0.95);
+            padding: 25px 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #ff3b3b;
+            box-shadow: 0 0 30px rgba(255, 59, 59, 0.3);
+        }
+
+        .alert-icon {
+            font-size: 40px;
+            color: #ff3b3b;
+            margin-bottom: 15px;
+        }
+
+        .alert-message {
+            color: white;
+            font-size: 16px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .alert-button {
+            background: transparent;
+            border: 2px solid #ff3b3b;
+            color: #ff3b3b;
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .alert-button:hover {
+            background: rgba(255, 59, 59, 0.1);
+            box-shadow: 0 0 20px rgba(255, 59, 59, 0.2);
+        }
+
+        #simple-alert-modal {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 320px;
+            z-index: 2000;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .choice-modal {
+            background: rgba(0, 0, 0, 0.95);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid var(--sky-blue);
+            box-shadow: 0 0 30px rgba(0, 191, 255, 0.4);
+        }
+
+        .success-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #00ff00;
+        }
+
+        .success-message i {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .success-message h3 {
+            color: #00ff00;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .modal-text {
+            color: white;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            padding: 0 10px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            flex: 1;
+            min-width: 130px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid;
+            background: transparent;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .done-btn {
+            border-color: var(--sky-blue);
+            color: var(--sky-blue);
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.2);
+        }
+
+        .create-btn {
+            border-color: var(--sky-blue);
+            color: var(--sky-blue);
+            box-shadow: 0 0 15px rgba(0, 191, 255, 0.2);
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(0, 191, 255, 0.4);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1999;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .platform-select-card {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 2px solid #00b7ff;
+            border-radius: 15px;
+            padding: 20px;
+            z-index: 2000;
+            width: 90%;
+            max-width: 320px;
+            box-shadow: 0 0 30px rgba(0, 183, 255, 0.4);
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        @media screen and (max-width: 480px) {
+            .platform-select-card {
+                width: 85%;
+                padding: 15px;
+                top: 60%;
+                transform: translate(-50%, -60%);
+            }
+            .platform-select-card h3 {
+                font-size: 16px;
+                margin-bottom: 15px;
+            }
+            .platform-buttons {
+                gap: 10px;
+                margin-top: 25px;
+                margin-bottom: 10px;
+            }
+            .platform-button {
+                padding: 10px;
+            }
+            .platform-button img {
+                max-height: 50px;
+            }
+        }
+
+        .platform-select-card h3 {
+            color: #00ff00;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+
+        .platform-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .platform-button {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00b7ff;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .platform-button:hover {
+            background: rgba(0, 183, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 183, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .platform-button img {
+            width: 100%;
+            height: auto;
+            max-height: 60px;
+            object-fit: contain;
+        }
+        
+        
+   
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+            position: relative;
+            gap: 15px;
+            background: linear-gradient(180deg, rgba(10,6,26,0.95) 0%, rgba(10,6,26,0.98) 100%);
+        }
+
+        .game-header {
+            position: relative;
+            width: auto;
+            margin: 20px auto 35px;
+            padding: 20px 30px;
+            background: rgba(25, 11, 45, 0.4);
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(156, 77, 204, 0.2);
+            border: 1px solid rgba(156, 77, 204, 0.3);
+            display: inline-block;
+        }
+
+        .game-title {
+            color: #fff;
+            font-size: 28px;
+            margin: 10px 0;
+            text-shadow: 0 0 10px rgba(0, 183, 255, 0.5);
+            animation: glowText 2s infinite alternate;
+        }
+        
+        .title {
+            font-size: 30px;
+            margin: 0;
+            padding: 12px 0 5px;
+            background: linear-gradient(45deg, #ff3b3b, #00b7ff, #ff3b3b);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            text-align: center;
+            width: 100%;
+            animation: gradientMove 5s ease infinite;
+            position: relative;
+            letter-spacing: 1px;
+            font-family: 'Almarai', sans-serif;
+        }
+        
+        .subtitle {
+            color: #ffffff;
+            font-size: 16px;
+            margin: 0;
+            padding: 5px 0 20px;
+            text-align: center;
+            text-shadow: 0 0 15px rgba(156, 77, 204, 0.7);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            opacity: 0.95;
+        }
+
+        @keyframes glowText {
+            from { text-shadow: 0 0 10px rgba(0, 183, 255, 0.5); }
+            to { text-shadow: 0 0 20px rgba(0, 183, 255, 0.8); }
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        .timer {
+            background: linear-gradient(135deg, #9c4dcc 0%, #ff3366 100%);
+            padding: 8px 30px;
+            border-radius: 25px;
+            font-size: 28px;
+            color: #fff;
+            font-family: monospace;
+            letter-spacing: 2px;
+            margin: 0 0 15px;
+            box-shadow: 0 0 20px rgba(156, 77, 204, 0.4);
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .timer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            animation: shine 3s infinite;
+        }
+
+        .score {
+            font-size: 56px;
+            color: #ffffff;
+            text-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
+            margin: 15px 0;
+            padding: 5px 0;
+            font-weight: 800;
+            font-family: 'Almarai', sans-serif;
+            position: relative;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 1px;
+        }
+
+        .content-card, .loading-card {
+            background: #0a061a;
+            padding: 25px 35px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid rgba(156, 77, 204, 0.4);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .loading-card {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .content-card {
+            margin: 15px;
+            width: 70%;
+            max-width: 320px;
+            position: relative;
+        }
+
+        .content-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, rgba(156, 77, 204, 0.3), rgba(255, 51, 102, 0.3));
+            border-radius: 17px;
+            z-index: -1;
+        }
+
+        .loading-card.show {
+            display: block;
+        }
+
+        .loading-text {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .success-text {
+            display: none;
+            color: #00ffaa;
+            font-size: 18px;
+            margin-bottom: 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease-out;
+        }
+
+        .success-text.show {
+            display: block;
+            opacity: 1;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(156, 77, 204, 0.3);
+            border-top-color: #9c4dcc;
+            border-radius: 50%;
+            margin: 0 auto;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loading-spinner.hide {
+            display: none;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0 0;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .start-btn {
+            padding: 10px 30px;
+            border-radius: 20px;
+            border: none;
+            background: linear-gradient(135deg, #9c4dcc 0%, #ff3366 100%);
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: 'Almarai', sans-serif;
+            box-shadow: 0 0 15px rgba(156, 77, 204, 0.4);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(156, 77, 204, 0.6);
+        }
+
+        .start-btn:hover::before {
+            opacity: 1;
+            animation: ripple 1s ease-out;
+        }
+
+        .help-btn {
+            padding: 10px 25px;
+            border-radius: 20px;
+            border: 2px solid rgba(0, 183, 255, 0.3);
+            background: rgba(0, 183, 255, 0.1);
+            color: white;
+            font-size: 15px;
+            cursor: pointer;
+            font-family: 'Almarai', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .help-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,183,255,0.2), transparent);
+            transition: 0.5s;
+        }
+
+        .help-btn:hover {
+            background: rgba(0, 183, 255, 0.15);
+            border-color: rgba(0, 183, 255, 0.5);
+            box-shadow: 0 0 20px rgba(0, 183, 255, 0.3);
+        }
+
+        .help-btn:hover::after {
+            left: 100%;
+        }
+
+        @keyframes ripple {
+            from { transform: scale(0); opacity: 1; }
+            to { transform: scale(1); opacity: 0; }
+        }
+
+        .telegram-logo {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .telegram-logo a {
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+
+        .telegram-logo a:hover {
+            transform: scale(1.1);
+        }
+
+        .telegram-logo img {
+            width: 40px;
+            height: 40px;
+            filter: drop-shadow(0 0 10px rgba(0, 183, 255, 0.4));
+        }
+
+        .telegram-logo a:hover img {
+            filter: drop-shadow(0 0 15px rgba(0, 183, 255, 0.6));
+        }
+        }
+
+        .help-btn i {
+            font-size: 16px;
+        }
+
+        /* Instructions Card Styles */
+        .instructions-card {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(25, 11, 45, 0.95);
+            border: 2px solid rgba(156, 77, 204, 0.6);
+            border-radius: 15px;
+            padding: 25px;
+            z-index: 2000;
+            text-align: right;
+            max-width: 90%;
+            width: 400px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .instructions-card.show {
+            display: block;
+        }
+
+        .instructions-card h3 {
+            color: #00b7ff;
+            margin-bottom: 20px;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .instructions-card ol {
+            padding-right: 20px;
+            margin: 0;
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        .instructions-card li {
+            margin-bottom: 15px;
+        }
+
+        .instructions-card .promo-code {
+            background: rgba(0, 183, 255, 0.1);
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: #00ffff;
+            font-weight: bold;
+        }
+
+        .instructions-card .success-note {
+            color: #39ff14;
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .close-instructions {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .close-instructions:hover {
+            color: #00b7ff;
+            transform: scale(1.1);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+
+
+
+
+
+
+
+
+
+
+<body>
+    
+
+    
+<div id="page-login" class="login-container">
+    <!-- كارت التنبيه -->
+    <div class="modal-overlay" id="alert-overlay"></div>
+    <div id="alert-modal">
+        <div class="alert-content">
+            <div class="alert-icon">
+                <i class="fas fa-exclamation-circle"></i>
+            </div>
+            <div class="alert-message">
+            </div>
+            <button class="alert-button" onclick="closeAlert()">حسناً</button>
+        </div>
+    </div>
+
+    <!-- كارت اختيار المنصة -->
+    <div class="platform-select-card" id="platformSelectCard">
+        <h3>اختر منصة</h3>
+        <div class="platform-buttons">
+            <button class="platform-button" onclick="openPlatform('megaperi')">
+                <img src="paripulse-0x0.png" alt="MEGA PERI">
+            </button>
+            <button class="platform-button" onclick="openPlatform('xparibet')">
+                <img src="OIP-removebg-preview.png" alt="XPARIBET">
+            </button>
+        </div>
+    </div>
+
+    <div class="users-online-box">
+        <div class="number-box">
+            <span class="online-count">3733</span>
+        </div>
+        <span class="online-text">متصل الآن</span>
+    </div>
+    <div class="container">
+
+        <h1 class="title">MIKE TORINO  CRASH V8</h1>
+
+        <div class="promo-box">
+            <div class="work-on">
+                Work On
+                <img src="data:image/webp;base64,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" alt="MEGAPARI">
+                <img src="data:image/webp;base64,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" alt="XPARIBET">
+                With Promocode: <span style="color: #00b7ff;" id="promoCode">MIKEBOT</span>
+            </div>
+            <button class="copy-button" onclick="copyCode(); showCopyOptions(event)">
+                <i class="fas fa-copy"></i>
+            </button>
+            <div class="overlay" id="overlay" style="display: none;"></div>
+            <div class="copy-options-card" id="copyOptionsCard" style="display: none;">
+                <h3 style="color: #00ff00; margin-bottom: 20px;">تم نسخ البروموكود بنجاح</h3>
+                <p style="line-height: 1.6; margin-bottom: 25px;">اعمل حساب جديد في MEGAPARI أو XPARIBET بالبروموكود (<span style="color: #00b7ff; font-weight: bold;">MIKEBOT</span>) علشان تربط حسابك بالاسكربت و تلعب بالتوقعات الصحيحه!</p>
+                <div style="display: flex; gap: 10px;">
+                    <button class="copy-option-btn" style="width: 50%;" onclick="copyAndRedirect('copy')">عملت كده بالفعل</button>
+                    <button class="copy-option-btn" style="width: 50%;" onclick="copyAndRedirect('create')">إنشاء حساب</button>
+                </div>
+            </div>
+        </div>
+ <div class="input-container">
+            <div class="input-group">
+                <input type="text" id="id" placeholder="? You'r ID Account">
+                <i class="fas fa-user"></i>
+            </div>
+            <div class="input-group">
+                <input type="password" id="activationCode" placeholder="? Password">
+                <i class="fas fa-key"></i>
+            </div>
+        </div>
+
+    </div>
+    <div class="buttons-container">
+        <button class="login-btn" onclick="checkLogin()">تسجيل الدخول</button>
+        
+        <button class="get-code-btn" onclick="window.location.href='index2.html'">
+            <svg viewBox="0 0 448 512">
+                <path fill="currentColor" d="M224 256c70.7 0 128-57.3 128-128S294.7 0 224 0 96 57.3 96 128s57.3 128 128 128zm89.6 32h-16.7c-22.2 10.2-46.9 16-72.9 16s-50.6-5.8-72.9-16h-16.7C60.2 288 0 348.2 0 422.4V464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48v-41.6c0-74.2-60.2-134.4-134.4-134.4z"></path>
+            </svg>
+            اخذ كود تفعيل عن طريق خطوات
+        </button>
+        
+        <button class="video-btn">
+            <svg viewBox="0 0 576 512" style="width: 16px; height: 16px;">
+                <path fill="currentColor" d="M336.2 64H47.8C21.4 64 0 85.4 0 111.8v288.4C0 426.6 21.4 448 47.8 448h288.4c26.4 0 47.8-21.4 47.8-47.8V111.8c0-26.4-21.4-47.8-47.8-47.8zm189.4 37.7L416 177.3v157.4l109.6 75.5c21.2 14.6 50.4-.3 50.4-25.8V127.5c0-25.4-29.1-40.4-50.4-25.8z"></path>
+            </svg>
+            فيديو شرح
+        </button>
+    </div>
+</div>
+
+
+
+    <script>
+        
+            function showAlert(message) {
+                document.querySelector('.alert-message').textContent = message || 'الرجاء إدخال معرف الحساب وكلمة المرور';
+                document.getElementById('alert-overlay').style.display = 'block';
+                document.getElementById('alert-modal').style.display = 'block';
+            }
+
+            function closeAlert() {
+                document.getElementById('alert-overlay').style.display = 'none';
+                document.getElementById('alert-modal').style.display = 'none';
+            }
+            function checkLogin() {
+                const accountId = document.getElementById('id').value;
+                const password = document.querySelector('input[type="password"]').value;
+
+                if (!accountId) {
+                    showAlert();
+                    return;
+                }
+                if (!password) {
+                    showAlert();
+                    return;
+                }
+               
+                // تحقق من أن الـ ID يبدأ بـ 14 فقط
+                if (!accountId.startsWith('14')) {
+                    showAlert('🚫 عذراً، هذا الحساب غير مسجل!\nيرجى التأكد من رقم ID الخاص بك.');
+                    return;
+                }
+               if (password !== 123456) {
+                    showAlert('كلمة المرور غير صحيحة');
+                    return;
+                }
+
+                showAlert('🚫 عذراً، هذا الحساب غير مسجل!\nيرجى التأكد من كود البرومو الصحيح.');
+                return;
+                
+            }
+        // Instructions Card functionality
+        document.querySelector('.help-btn').addEventListener('click', function() {
+            document.querySelector('.instructions-card').classList.add('show');
+        });
+
+        document.querySelector('.close-instructions').addEventListener('click', function() {
+            document.querySelector('.instructions-card').classList.remove('show');
+        });
+
+        // Close instructions card when clicking outside
+        document.addEventListener('click', function(event) {
+            const instructionsCard = document.querySelector('.instructions-card');
+            const helpBtn = document.querySelector('.help-btn');
+            if (instructionsCard.classList.contains('show') && 
+                !instructionsCard.contains(event.target) && 
+                !helpBtn.contains(event.target)) {
+                instructionsCard.classList.remove('show');
+            }
+        });
+
+        // Timer functionality
+        function startTimer(display) {
+            let timer = 59 * 60 + 59; // Starting from 59:59
+            let interval = setInterval(function () {
+                let minutes = Math.floor(timer / 60);
+                let seconds = timer % 60;
+                let milliseconds = 0;
+
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+                milliseconds = milliseconds < 10 ? "0" + milliseconds : milliseconds;
+
+                display.textContent = minutes + ":" + seconds + ":" + milliseconds;
+
+                if (--timer < 0) {
+                    clearInterval(interval);
+                    display.textContent = "00:00:00";
+                }
+            }, 1000); // Update every second
+        }
+
+        document.querySelector('.start-btn').addEventListener('click', function() {
+            const loadingCard = document.querySelector('.loading-card');
+            const loadingText = document.querySelector('.loading-text');
+            const successText = document.querySelector('.success-text');
+            const loadingSpinner = document.querySelector('.loading-spinner');
+            
+            loadingCard.classList.add('show');
+            loadingText.style.display = 'block';
+            successText.classList.remove('show');
+            loadingSpinner.classList.remove('hide');
+            
+            // Simulate server connection delay
+            setTimeout(() => {
+                // Show success message
+                loadingText.style.display = 'none';
+                loadingSpinner.classList.add('hide');
+                successText.classList.add('show');
+                
+                // Wait and then close
+                setTimeout(() => {
+                    loadingCard.classList.remove('show');
+                    let display = document.querySelector('.timer');
+                    startTimer(display); // Start counting from 59:59
+                }, 1500); // Show success message for 1.5 seconds
+            }, 2500); // Show loading for 2.5 seconds
+        });
+    </script>
+
+
+
+
+
+
+        <script>
+            // إضافة مستمع للنقر لإخفاء الكارت
+            document.addEventListener('click', function(event) {
+                const card = document.getElementById('copyOptionsCard');
+                const overlay = document.getElementById('overlay');
+                if (!event.target.closest('.copy-button') && !event.target.closest('.copy-options-card')) {
+                    if (card) {
+                        card.style.display = 'none';
+                        overlay.style.display = 'none';
+                    }
+                }
+            });
+
+            function showCopyOptions(event) {
+                event.stopPropagation();
+                const card = document.getElementById('copyOptionsCard');
+                const overlay = document.getElementById('overlay');
+                const isVisible = card.style.display === 'block';
+                
+                card.style.display = isVisible ? 'none' : 'block';
+                overlay.style.display = isVisible ? 'none' : 'block';
+            }
+
+            function copyAndRedirect(action) {
+                const copyCard = document.getElementById('copyOptionsCard');
+                const overlay = document.getElementById('overlay');
+                const platformCard = document.getElementById('platformSelectCard');
+                
+                if (action === 'copy') {
+                    // إخفاء الكارت عند الضغط على "عملت كده بالفعل"
+                    copyCard.style.display = 'none';
+                    overlay.style.display = 'none';
+                } else if (action === 'create') {
+                    // إخفاء كارت النسخ وإظهار كارت اختيار المنصة
+                    copyCard.style.display = 'none';
+                    platformCard.style.display = 'block';
+                }
+            }
+
+            function openPlatform(platform) {
+                const platformCard = document.getElementById('platformSelectCard');
+                const overlay = document.getElementById('overlay');
+                
+                // روابط التسجيل لكل منصة
+                const urls = {
+                    'megaperi': 'https://xparibet.com/ar/registration?type=phone&bonus=SPORT',
+                    'xparibet': 'https://megapari.com/ar/registration?type=email&bonus=SPORT'
+                };
+
+                // فتح رابط المنصة المختارة
+                window.open(urls[platform], '_blank');
+                
+                // إخفاء الكارت بعد اختيار المنصة
+                platformCard.style.display = 'none';
+                overlay.style.display = 'none';
+            }
+
+            // تحميل البيانات عند تحميل الصفحة
+            window.addEventListener('load', function() {
+                const savedId = localStorage.getItem('eagleActivationId');
+                const savedPromo = localStorage.getItem('eaglePromoCode');
+                
+                if (savedId) {
+                    document.getElementById('id').value = savedId;
+                }
+                if (savedPromo) {
+                    document.getElementById('promoCode').textContent = savedPromo;
+                }
+
+                // تثبيت رقم ثابت للمستخدمين المتصلين
+                const onlineCount = 3746;
+                document.getElementsByClassName('online-count')[0].innerText   = onlineCount;
+            });
+
+            
+           
+
+            function copyCode() {
+                const codeText = document.getElementById('promoCode').textContent;
+                
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(codeText).then(() => {
+                        const copyButton = document.querySelector('.copy-button i');
+                        copyButton.style.color = '#00ff00';
+                        setTimeout(() => {
+                            copyButton.style.color = '#00b7ff';
+                        }, 1000);
+                    });
+                } else {
+                    // للمتصفحات التي لا تدعم navigator.clipboard
+                    const textArea = document.createElement('textarea');
+                    textArea.value = codeText;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    try {
+                        document.execCommand('copy');
+                        const copyButton = document.querySelector('.copy-button i');
+                        copyButton.style.color = '#00ff00';
+                        setTimeout(() => {
+                            copyButton.style.color = '#00b7ff';
+                        }, 1000);
+                    } catch (err) {
+                        console.error('فشل النسخ:', err);
+                    }
+                    document.body.removeChild(textArea);
+                }
+            }
+
+            function showSiteChoice() {
+                document.getElementById('modal-overlay').style.display = 'block';
+                document.getElementById('site-choice-modal').style.display = 'block';
+            }
+
+            function closeSiteChoice() {
+                document.getElementById('modal-overlay').style.display = 'none';
+                document.getElementById('site-choice-modal').style.display = 'none';
+            }
+
+            function selectSite(site) {
+                localStorage.setItem('selectedSite', site);
+                closeSiteChoice();
+                // يمكنك إضافة أي إجراءات إضافية هنا بعد اختيار الموقع
+            }
+
+            // إضافة معالج النقر على الخلفية لإغلاق الكارت
+            document.getElementById('modal-overlay').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeSiteChoice();
+                }
+            });
+        </script>
+
+       
+    <script>
+        window.addEventListener('load', function() {
+            const savedId = localStorage.getItem('eagleActivationId');
+            const savedPromo = localStorage.getItem('eaglePromoCode');
+            
+            if (savedId) {
+                document.getElementById('id').value = savedId;
+            }
+            if (savedPromo) {
+                document.getElementById('promoCode').textContent = savedPromo;
+            }
+
+            // تحديث عدد المستخدمين كل 5 ثواني
+            setInterval(() => {
+                const currentCount = document.getElementsByClassName('online-count')[0].innerText/1;
+                const variation = Math.floor(Math.random() * 11) - 5; // تغيير عشوائي بين -5 و +5
+                const newCount = Math.max(2000, currentCount + variation);
+                document.getElementsByClassName('online-count')[0].innerText  = newCount;
+                document.getElementsByClassName('online-count')[1].innerText  = newCount;
+            }, 5000);
+        });
+    </script>
+
+
+
+
+
+    <script>
+        function copyCode() {
+            // الحصول على النص
+            const promoCode = document.getElementById('promoCode').innerText;
+            
+            // محاولة النسخ باستخدام Clipboard API
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(promoCode).then(() => {
+                    showModal();
+                }).catch(() => {
+                    fallbackCopyText(promoCode);
+                });
+            } else {
+                fallbackCopyText(promoCode);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            // طريقة بديلة للنسخ
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                const copyButton = document.querySelector('.copy-button i');
+                copyButton.style.color = '#00ff00';
+                setTimeout(() => {
+                    copyButton.style.color = '#00b7ff';
+                }, 1000);
+            } catch (err) {
+                console.error('فشل النسخ:', err);
+            }
+            
+            document.body.removeChild(textArea);
+        }
+
+        // إضافة مستمع لحدث اللمس للأزرار
+        document.addEventListener('DOMContentLoaded', function() {
+            const buttons = document.querySelectorAll('.copy-button');
+            buttons.forEach(button => {
+                button.addEventListener('touchstart', function(e) {
+                    e.preventDefault();
+                    this.click();
+                });
+            });
+        });
+    </script>
+
+</body></html>

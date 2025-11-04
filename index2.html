@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>MIKEBOT CRASH V8 - التفعيل</title>
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="online-users.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            onlineUsersSystem.init();
+            const container = document.querySelector('.main-container');
+            if (container) {
+                const displayContainer = document.createElement('div');
+                displayContainer.style.cssText = 'position: relative; margin-left: 20px;';
+                container.appendChild(displayContainer);
+                addOnlineUsersDisplay(displayContainer);
+            }
+        });
+    </script>
+    <style>
+        .title {
+            font-size: 32px;
+            margin: 0 auto 5px;
+            background: linear-gradient(to right, #ff3b3b, #00b7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+            text-align: center;
+            width: 100%;
+        }
+
+        .activation-container {
+            padding: 0 20px;
+            margin: 0 auto;
+            max-width: 400px;
+        }
+
+        .input-group {
+            margin: 10px 20px;
+            position: relative;
+        }
+
+        .input-group input {
+            width: calc(100% - 40px);
+            padding: 10px 40px 10px 15px;
+            background: #000;
+            border: 2px solid #00b7ff;
+            border-radius: 25px;
+            color: #fff;
+            font-size: 14px;
+            box-shadow: 0 0 10px rgba(0, 183, 255, 0.3);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .input-group i {
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            background: #00b7ff;
+            color: #000;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .platforms-choice {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 35px 0;
+        }
+
+        .platform-btn {
+            flex: 1;
+            max-width: 150px;
+            aspect-ratio: 1;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid var(--sky-blue);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .platform-btn.selected {
+            border-color: #00ff00;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .platform-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .uploads-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 30px 0;
+            flex-wrap: nowrap;
+        }
+
+        .file-upload {
+            flex: 1;
+            position: relative;
+            min-width: 0; /* يمنع تجاوز العرض */
+            max-width: calc(50% - 5px);
+        }
+
+        .file-upload label {
+            display: block;
+            padding: 8px 5px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px dashed var(--sky-blue);
+            border-radius: 10px;
+            color: var(--sky-blue);
+            text-align: center;
+            cursor: pointer;
+            margin-top: 5px;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-upload input[type="file"] {
+            display: none;
+        }
+
+        .file-upload span {
+            display: block;
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .image-preview {
+            margin-top: 8px;
+            width: 80px;
+            height: 80px;
+            border-radius: 6px;
+            overflow: hidden;
+            display: none;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--sky-blue);
+            margin-right: auto;
+            margin-left: auto;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .activate-btn {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            border: 2px solid #00b7ff;
+            border-radius: 25px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 183, 255, 0.2);
+        }
+
+        .activate-btn:hover {
+            background: rgba(0, 183, 255, 0.1);
+            box-shadow: 0 0 20px rgba(0, 183, 255, 0.4);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--sky-blue);
+            border-top: 3px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .success-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid #00ff00;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+            text-align: center;
+            display: none;
+            z-index: 1001;
+            min-width: 300px;
+        }
+
+        .success-icon {
+            font-size: 50px;
+            color: #00ff00;
+            margin-bottom: 20px;
+        }
+
+        .code-display {
+            font-size: 24px;
+            color: var(--sky-blue);
+            margin: 20px 0;
+            padding: 10px;
+            background: rgba(0, 183, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .info-row {
+            margin: 10px 0;
+            color: #fff;
+        }
+
+        .info-row span {
+            color: var(--sky-blue);
+            font-weight: bold;
+        }
+
+        .login-redirect {
+            display: inline-block;
+            padding: 12px 30px;
+            background: var(--sky-blue);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="margin-top: 80px;">
+        <div class="users-online-box">
+            <div class="number-box">
+                <span class="online-count">3580</span>
+            </div>
+            <span class="online-text">متصل الآن</span>
+        </div>
+
+        <h1 class="title">MIKEBOT CRASH V8</h1>
+
+        <div class="activation-container">
+            <div class="input-group">
+                <input type="text" id="accountId" placeholder="أدخل ID الحساب" dir="ltr">
+            </div>
+
+            <h3 style="color: white; margin: 20px 0;">اختر المنصة:</h3>
+            <div class="platforms-choice">
+                <button class="platform-btn" onclick="selectPlatform('megaperi', this)">
+                    <img src="data:image/webp;base64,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" alt="MEGA PERI">
+                </button>
+                <button class="platform-btn" onclick="selectPlatform('xparibet?', this)">
+                    <img src="data:image/webp;base64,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" alt="XPARIBET">
+                </button>
+            </div>
+
+            <!-- GPT-5 mini UI removed per request -->
+
+            <div class="uploads-container">
+                <div class="file-upload">
+                    <label for="regImage">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        اختر صورة التسجيل
+                    </label>
+                    <input type="file" id="regImage" accept="image/*">
+                    <div class="image-preview" id="regImagePreview">
+                        <img src="" alt="">
+                    </div>
+                </div>
+
+                <div class="file-upload">
+                    <label for="depositImage">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        اختر صورة الإيداع
+                    </label>
+                    <input type="file" id="depositImage" accept="image/*">
+                    <div class="image-preview" id="depositImagePreview">
+                        <img src="" alt="">
+                    </div>
+                </div>
+            </div>
+
+            <button class="activate-btn" onclick="startActivation()">
+                تفعيل الحساب
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="success-modal" id="successModal">
+        <div class="success-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h3 style="color: #00ff00; margin-bottom: 20px;">تم إنشاء الكود بنجاح!</h3>
+        <div class="code-display" id="generatedCode">
+            <!-- سيتم ملؤه بالجافاسكربت -->
+        </div>
+        <div class="info-row">
+            معرف الحساب: <span id="displayAccountId"></span>
+        </div>
+        <div class="info-row">
+            الكود المستخدم: <span id="displayPromoCode">MIKEBOT</span>
+        </div>
+        <button class="login-redirect" onclick="redirectToLogin()">
+            تسجيل الدخول
+        </button>
+    </div>
+
+    <script>
+        // تهيئة معاينة الصور
+        function initializeImagePreviews() {
+            const imageInputs = ['regImage', 'depositImage'];
+            imageInputs.forEach(inputId => {
+                const input = document.getElementById(inputId);
+                const previewId = inputId + 'Preview';
+                
+                input.addEventListener('change', function(e) {
+                    previewImage(this, previewId);
+                });
+            });
+        }
+
+        function previewImage(input, previewId) {
+            const preview = document.getElementById(previewId);
+            const previewImg = preview.querySelector('img');
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // تهيئة معاينة الصور عند تحميل الصفحة
+        window.addEventListener('load', function() {
+            initializeImagePreviews();
+            // Sync online user count from index.html if available
+            try {
+                const frame = document.createElement('iframe');
+                frame.style.display = 'none';
+                frame.src = 'index.html';
+                frame.onload = function() {
+                    try {
+                        const idxCount = frame.contentDocument.getElementById('onlineCount');
+                        if (idxCount) {
+                            document.getElementById('onlineCount').textContent = idxCount.textContent;
+                        }
+                    } catch(e) {}
+                    document.body.removeChild(frame);
+                };
+                document.body.appendChild(frame);
+            } catch(e) {}
+        });
+
+        let selectedPlatform = null;
+        
+        // إخفاء كارت الخيارات عند النقر في أي مكان آخر
+        document.addEventListener('click', function(event) {
+            const card = document.getElementById('copyOptionsCard');
+            if (!event.target.closest('.fa-copy') && !event.target.closest('.copy-options-card')) {
+                if (card) card.style.display = 'none';
+            }
+        });
+
+        function showCopyOptions(event, inputId) {
+            event.stopPropagation();
+            const card = document.getElementById('copyOptionsCard');
+            card.style.display = card.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function copyAndRedirect(inputId, action) {
+            const input = document.getElementById(inputId);
+            const text = input.value;
+            
+            if (action === 'copy') {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('تم نسخ النص بنجاح!');
+                }).catch(err => {
+                    console.error('فشل في نسخ النص:', err);
+                });
+            } else if (action === 'create') {
+                // يمكنك تغيير الرابط حسب احتياجك
+                window.open('https://megapari.com/ar/registration?type=email&bonus=SPORT', '_blank');
+            }
+            
+            document.getElementById('copyOptionsCard').style.display = 'none';
+        }
+
+        function selectPlatform(platform) {
+            selectedPlatform = platform;
+            document.querySelectorAll('.platform-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        function startActivation() {
+            const accountId = document.getElementById('accountId').value;
+            const regImage = document.getElementById('regImage').files[0];
+            const depositImage = document.getElementById('depositImage').files[0];
+
+            if (!accountId || !selectedPlatform || !regImage || !depositImage) {
+                alert('الرجاء إكمال جميع البيانات المطلوبة');
+                return;
+            }
+
+            // إظهار شاشة التحميل
+            document.getElementById('loadingOverlay').style.display = 'flex';
+
+            // محاكاة عملية الاتصال بالسيرفر
+            setTimeout(() => {
+                simulateServerProcess(accountId);
+            }, 2000);
+        }
+
+        function simulateServerProcess(accountId) {
+            // محاكاة مراحل المعالجة
+            const steps = [
+                'جاري الاتصال بالسيرفر...',
+                'جاري التحقق من البيانات...',
+                'جاري إنشاء الكود...',
+                'جاري تفعيل الحساب...'
+            ];
+
+            let currentStep = 0;
+            const processInterval = setInterval(() => {
+                if (currentStep >= steps.length) {
+                    clearInterval(processInterval);
+                    showSuccessModal(accountId);
+                    return;
+                }
+                
+                const loadingOverlay = document.getElementById('loadingOverlay');
+                if (!loadingOverlay.querySelector('.loading-text')) {
+                    const textElement = document.createElement('div');
+                    textElement.className = 'loading-text';
+                    textElement.style.color = 'white';
+                    textElement.style.marginTop = '20px';
+                    loadingOverlay.appendChild(textElement);
+                }
+                
+                loadingOverlay.querySelector('.loading-text').textContent = steps[currentStep];
+                currentStep++;
+            }, 1000);
+        }
+
+        function showSuccessModal(accountId) {
+            document.getElementById('loadingOverlay').style.display = 'none';
+            
+            // إنشاء كود عشوائي
+            const generatedCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+            
+            // حفظ البيانات في localStorage
+            localStorage.setItem('eagleActivationId', accountId);
+            localStorage.setItem('eagleActivationCode', generatedCode);
+            localStorage.setItem('eaglePromoCode', 'LAFABOT');
+            
+            document.getElementById('generatedCode').textContent = generatedCode;
+            document.getElementById('displayAccountId').textContent = accountId;
+            
+            document.getElementById('successModal').style.display = 'block';
+        }
+
+        function redirectToLogin() {
+            // تأكد من حفظ البيانات قبل الانتقال
+            const accountId = document.getElementById('displayAccountId').textContent;
+            const generatedCode = document.getElementById('generatedCode').textContent;
+            localStorage.setItem('eagleActivationId', accountId);
+            localStorage.setItem('eagleActivationCode', generatedCode);
+            localStorage.setItem('eaglePromoCode', 'MIKEBOT');
+            
+            window.location.href = 'index.html'
+        }
+
+        // تثبيت رقم ثابت للمستخدمين المتصلين
+        const onlineCount = 3746;
+        document.querySelector('.users-online span').textContent = onlineCount;
+    </script>
+
+</body></html>
